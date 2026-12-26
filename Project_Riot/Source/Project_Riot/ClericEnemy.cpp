@@ -41,13 +41,19 @@ void AClericEnemy::Tick(float DeltaTime)
 	FaceToward(ToPlayer.X);
 
 	// Stand still while casting; otherwise drift to casting range.
-	if (GetWorld()->GetTimeSeconds() < CastingUntil)
+	if (GetWorld()->GetTimeSeconds() < CastingUntil || IsKnocked())
 	{
 		return;
 	}
 	const double Distance = ToPlayer.Size();
 	const double Step = FMath::Clamp(Distance - PreferredRange, -1.0, 1.0);
 	MoveWithinArena(ToPlayer.GetSafeNormal() * Step * Stats.MoveSpeed * DeltaTime);
+}
+
+bool AClericEnemy::CanBeKnocked() const
+{
+	// The beam stays where it was cast, so she has to as well.
+	return GetWorld()->GetTimeSeconds() >= CastingUntil;
 }
 
 void AClericEnemy::CastBeam()

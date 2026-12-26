@@ -2,6 +2,7 @@
 
 #include "ArenaArt.h"
 #include "ArenaEnemy.h"
+#include "ArenaFeel.h"
 #include "ArenaGameMode.h"
 #include "ArenaLeaderboard.h"
 #include "ArenaPlayerPawn.h"
@@ -231,6 +232,10 @@ void AArenaHUD::DrawHUD()
 	const AArenaPlayerPawn* Hero = Cast<AArenaPlayerPawn>(GetOwningPawn());
 	if (GameMode && GameMode->IsCombatStage())
 	{
+		if (const UArenaFeel* Feel = UArenaFeel::Get(this))
+		{
+			Feel->Draw(*this, Canvas->ClipX, Canvas->ClipY);
+		}
 		DrawHealthBars();
 		DrawWaveBanner(*GameMode);
 		DrawPopups(*GameMode);
@@ -426,10 +431,33 @@ void AArenaHUD::DrawHealthBar(const UHealthComponent& Health, float X, float Y, 
 	const float Actual = Health.GetHealth() / Health.GetMaxHealth();
 	const float DeltaSeconds = GetWorld()->GetDeltaSeconds();
 	State.Shown = State.Shown < 0.f ? Actual : FMath::FInterpTo(State.Shown, Actual, DeltaSeconds, 14.f);
-	State.Trail = State.Trail < State.Shown ? State.Shown : FMath::FInterpTo(State.Trail, State.Shown, DeltaSeconds, 2.5f);
+	// Health Bar 2, #1 Chip + Number: the chip holds 0.3s before it drains (see UArenaFeel).
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (ArenaFeel::BarChip() && Actual < State.LastActual)
+	{
+		State.ChipHeldUntil = Now + 0.3;
+	}
+	if (Actual < State.LastActual)
+	{
+		State.HitAt = Now;
+	}
+	State.LastActual = Actual;
+	if (Now >= State.ChipHeldUntil)
+	{
+		State.Trail = FMath::FInterpTo(State.Trail, State.Shown, DeltaSeconds, ArenaFeel::BarChip() ? 9.f : 2.5f);
+	}
+	State.Trail = FMath::Max(State.Trail, State.Shown);
+
+	// Only the hero's bar pops, growing from its center. The lost slice is gold while it does.
+	const bool bHero = Health.GetOwner() && Health.GetOwner()->IsA<APawn>();
+	const float Pop = bHero && State.HitAt >= 0.0 ? ArenaFeel::BarPopScale(Now - State.HitAt) : 1.f;
+	X -= Width * (Pop - 1.f) * 0.5f;
+	Y -= Height * (Pop - 1.f) * 0.5f;
+	Width *= Pop;
+	Height *= Pop;
 
 	DrawRect(BarBacking, X - 2.f, Y - 2.f, Width + 4.f, Height + 4.f);
-	DrawRect(HealthChip, X, Y, Width * State.Trail, Height);
+	DrawRect(Pop != 1.f ? Gold : HealthChip, X, Y, Width * State.Trail, Height);
 	const float Fill = Width * State.Shown;
 	DrawRect(HealthBottom, X, Y, Fill, Height);
 	DrawRect(HealthTop, X, Y, Fill, FMath::Max(1.f, Height * 0.4f));
@@ -687,6 +715,8 @@ void AArenaHUD::DrawPauseMenu()
 		FBox2D(), [Hero]() { Hero->SetClickToMove(!Hero->IsClickToMove()); } });
 	MenuButtons.Add({ FString::Printf(TEXT("Fog: %s"), Hero->IsFogEnabled() ? TEXT("On") : TEXT("Off")),
 		FBox2D(), [Hero]() { Hero->SetFogEnabled(!Hero->IsFogEnabled()); } });
+	MenuButtons.Add({ FString::Printf(TEXT("Combat feel: %s"), ArenaFeel::IsOn() ? TEXT("On") : TEXT("Off")),
+		FBox2D(), []() { ArenaFeel::SetOn(!ArenaFeel::IsOn()); } });
 	if (Session->bContractSigned)
 	{
 		MenuButtons.Add({ TEXT("World map"), FBox2D(), [this, Session]() { Session->Travel(this, EArenaScene::WorldMap); } });

@@ -25,7 +25,14 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	// Source is the spell that hit (a chain throw, a Q burst), for combo scoring.
-	bool ReceiveDamage(float Amount, EDamageType Type, const UObject* Source = nullptr);
+	// Direction is where the weapon was travelling, for knockback (see UArenaFeel).
+	bool ReceiveDamage(float Amount, EDamageType Type, const UObject* Source = nullptr, const FVector& Direction = FVector::ZeroVector);
+	// Combat feel: turn white for a moment, squash, and slide back.
+	void ReactToHit(const FVector& Direction, float KnockDistance, double WhiteSeconds);
+	const FVector& GetLastHitDirection() const { return LastHitDirection; }
+	UPaperSprite* GetCurrentSprite() const;
+	// The color for pieces of its sprite drawn on the HUD, which can't use the palette swap.
+	FLinearColor GetPieceTint() const;
 	float GetRadius() const;
 	void SetHovered(bool bHovered);
 	UPaperSprite* GetIcon() const;
@@ -33,6 +40,9 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void Die();
+	// False while something would look wrong if it slid (a Cleric holding a beam).
+	virtual bool CanBeKnocked() const { return true; }
+	bool IsKnocked() const { return KnockAge < KnockSeconds; }
 
 	APawn* GetPlayer() const;
 	void FaceToward(double DirectionX);
@@ -62,6 +72,17 @@ protected:
 	FArenaStats Stats;
 
 private:
+	void ApplyPalette(bool bWhite);
+	void UpdateKnock(float DeltaTime);
+
+	static constexpr float KnockSeconds = 0.22f;
+	FVector LastHitDirection = FVector::ZeroVector;
+	FVector KnockTravel = FVector::ZeroVector;
+	float KnockAge = KnockSeconds;
+	double SquashedAt = -1.0;
+	double WhiteUntil = -1.0;  // real seconds, so the flash is not stretched by the freeze
+	bool bWhite = false;
+
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> BodyMaterial;
 

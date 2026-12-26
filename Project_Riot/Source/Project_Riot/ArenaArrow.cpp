@@ -2,6 +2,7 @@
 
 #include "ArenaArt.h"
 #include "ArenaEnemy.h"
+#include "ArenaFeel.h"
 #include "EngineUtils.h"
 #include "PaperSpriteComponent.h"
 
@@ -69,6 +70,10 @@ void AArenaArrow::Tick(float DeltaTime)
 		JustBouncedOff = nullptr;
 		Aim();
 	}
+	if (UArenaFeel* Feel = UArenaFeel::Get(this))
+	{
+		Feel->OnArrowMoved(GetActorLocation(), Location);
+	}
 	SetActorLocation(Location);
 
 	AArenaEnemy* Enemy = FindEnemyHit();
@@ -77,7 +82,7 @@ void AArenaArrow::Tick(float DeltaTime)
 		return;
 	}
 	// The arrow itself is the damage source, so every kill from one ricochet chains into a combo.
-	Enemy->ReceiveDamage(Damage, EDamageType::Physical, this);
+	Enemy->ReceiveDamage(Damage, EDamageType::Physical, this, Velocity.GetSafeNormal());
 	if (BouncesLeft <= 0)
 	{
 		Destroy();

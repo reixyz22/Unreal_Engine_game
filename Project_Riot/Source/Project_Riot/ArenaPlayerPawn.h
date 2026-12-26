@@ -41,6 +41,8 @@ public:
 	float GetRadius() const;
 	FVector GetHandLocation() const;
 	void OnChainReturned();
+	// Moves and zooms the camera on top of wherever it already is (see UArenaFeel).
+	void ApplyCameraFeel(const FVector& Offset, float Zoom);
 
 	bool ReceiveStunHit(float Amount, EDamageType Type, float StunSeconds);
 	void Heal(float Amount);
@@ -253,4 +255,7 @@ protected:
 	TWeakObjectPtr<AArenaEnemy> BufferedAuto;
 	bool bChainOut = false;
 	double StrikeEndsAt = 0.0;
+	double SquashedAt = -1.0;
+	FVector CameraFeelOffset = FVector::ZeroVector;
+	float CameraFeelZoom = 1.f;
 };

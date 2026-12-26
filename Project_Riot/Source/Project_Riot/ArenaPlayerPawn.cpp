@@ -3,6 +3,7 @@
 #include "ArenaArt.h"
 #include "ArenaChainBall.h"
 #include "ArenaEnemy.h"
+#include "ArenaFeel.h"
 #include "ArenaGameMode.h"
 #include "ArenaSession.h"
 #include "ArenaShop.h"
@@ -33,6 +34,8 @@ namespace
 	constexpr float CameraDistance = 1000.f;
 	constexpr float BlinkPeriod = 0.1f;
 	constexpr double ArriveDistance = 10.0;
+	// "Squash the hero 25% and wobble" (Taking Damage 2, #3).
+	constexpr float HurtSquash = 0.25f;
 	// Where her hand sits in the strike frames, in sprite pixels from the centre.
 	const FVector HandOffset(6.f, 1.f, -4.f);
 	// The guitar rides on her back, and swings to her front while she strums.
@@ -492,6 +495,10 @@ void AArenaPlayerPawn::CastSpecial()
 	MoveTarget.Reset();
 	BufferedAuto.Reset();
 	UArenaSession::PlaySfx(this, StrumSound);
+	if (UArenaFeel* Feel = UArenaFeel::Get(this))
+	{
+		Feel->OnSpecialWindUp(GetActorLocation(), SpecialWindUp);
+	}
 }
 
 void AArenaPlayerPawn::UpdateSpecial()
@@ -574,7 +581,29 @@ void AArenaPlayerPawn::OnChainReturned()
 
 bool AArenaPlayerPawn::ReceiveDamage(float Amount, EDamageType Type)
 {
-	return Health->ApplyDamage(Stats.Mitigate(Amount, Type));
+	const float Damage = Stats.Mitigate(Amount, Type);
+	if (!Health->ApplyDamage(Damage))
+	{
+		return false;
+	}
+	if (ArenaFeel::Squash())
+	{
+		SquashedAt = GetWorld()->GetTimeSeconds();
+	}
+	if (UArenaFeel* Feel = UArenaFeel::Get(this))
+	{
+		Feel->OnHeroHurt(*this, Damage);
+	}
+	return true;
+}
+
+void AArenaPlayerPawn::ApplyCameraFeel(const FVector& Offset, float Zoom)
+{
+	// Only the change is applied, so other code can move the same camera.
+	Camera->AddRelativeLocation(Offset - CameraFeelOffset);
+	Camera->SetOrthoWidth(Camera->OrthoWidth * Zoom / CameraFeelZoom);
+	CameraFeelOffset = Offset;
+	CameraFeelZoom = Zoom;
 }
 
 float AArenaPlayerPawn::GetRadius() const
@@ -617,11 +646,13 @@ void AArenaPlayerPawn::UpdateAnimation(const FVector2D& Direction)
 		}
 	}
 
+	float Facing = Body->GetRelativeScale3D().X < 0.0 ? -1.f : 1.f;
 	if (FMath::Abs(Direction.X) > KINDA_SMALL_NUMBER)
 	{
-		const float Facing = Direction.X < 0.f ? -1.f : 1.f;
-		Body->SetRelativeScale3D(FVector(Facing * ArenaArt::PixelScale, ArenaArt::PixelScale, ArenaArt::PixelScale));
+		Facing = Direction.X < 0.f ? -1.f : 1.f;
 	}
+	const float Squash = SquashedAt < 0.0 ? 0.f : ArenaFeel::SquashAmount(GetWorld()->GetTimeSeconds() - SquashedAt, HurtSquash);
+	Body->SetRelativeScale3D(FVector(Facing * ArenaArt::PixelScale * (1.f + Squash), ArenaArt::PixelScale, ArenaArt::PixelScale * (1.f - Squash)));
 }
 
 void AArenaPlayerPawn::UpdateBlink()
