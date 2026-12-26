@@ -21,6 +21,8 @@ namespace ArenaFeel
 	bool Squash();
 	// Health bars hold the slice just lost before it drains.
 	bool BarChip();
+	// How much bigger to draw the hero's bar, this many seconds after a hit. 1 is normal.
+	float BarPopScale(double Age);
 
 	// One squash that springs back with a single wobble. Age is seconds since the hit.
 	// Returns how much wider (and shorter) to draw the body: 0 is its normal shape.

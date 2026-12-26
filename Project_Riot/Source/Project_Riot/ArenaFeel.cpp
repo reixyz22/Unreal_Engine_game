@@ -36,6 +36,8 @@ namespace
 	TAutoConsoleVariable<bool> CVarLowHealth(TEXT("riot.Feel.LowHealth"), true, TEXT("Red edges pulse under 25% health."));
 	TAutoConsoleVariable<bool> CVarBarChip(TEXT("riot.Feel.BarChip"), true, TEXT("Health bars hold the lost slice, then drain it."));
 
+	TAutoConsoleVariable<bool> CVarBarPop(TEXT("riot.Feel.BarPop"), true, TEXT("The hero's health bar pops bigger when hit."));
+
 	bool Enabled(const TAutoConsoleVariable<bool>& Effect)
 	{
 		return CVarFeel.GetValueOnGameThread() && Effect.GetValueOnGameThread();
@@ -150,6 +152,19 @@ namespace ArenaFeel
 	bool Knockback() { return Enabled(CVarKnockback); }
 	bool Squash() { return Enabled(CVarSquash); }
 	bool BarChip() { return Enabled(CVarBarChip); }
+
+	float BarPopScale(double Age)
+	{
+		// Health Bar 2, #5 Bar Pop: "The whole bar pops to 120%, holds 0.3s, springs back".
+		constexpr double HoldSeconds = 0.3;
+		constexpr double SpringSeconds = 0.3;
+		if (!Enabled(CVarBarPop) || Age < 0.0 || Age >= HoldSeconds + SpringSeconds)
+		{
+			return 1.f;
+		}
+		const float Spring = FMath::Max(0.f, float((Age - HoldSeconds) / SpringSeconds));
+		return 1.f + 0.2f * (1.f - Spring) * FMath::Cos(Spring * UE_TWO_PI);
+	}
 
 	float SquashAmount(double Age, float Strength)
 	{

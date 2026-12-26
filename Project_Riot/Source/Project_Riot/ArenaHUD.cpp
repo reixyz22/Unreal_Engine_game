@@ -437,6 +437,10 @@ void AArenaHUD::DrawHealthBar(const UHealthComponent& Health, float X, float Y, 
 	{
 		State.ChipHeldUntil = Now + 0.3;
 	}
+	if (Actual < State.LastActual)
+	{
+		State.HitAt = Now;
+	}
 	State.LastActual = Actual;
 	if (Now >= State.ChipHeldUntil)
 	{
@@ -444,8 +448,16 @@ void AArenaHUD::DrawHealthBar(const UHealthComponent& Health, float X, float Y, 
 	}
 	State.Trail = FMath::Max(State.Trail, State.Shown);
 
+	// Only the hero's bar pops, growing from its center. The lost slice is gold while it does.
+	const bool bHero = Health.GetOwner() && Health.GetOwner()->IsA<APawn>();
+	const float Pop = bHero && State.HitAt >= 0.0 ? ArenaFeel::BarPopScale(Now - State.HitAt) : 1.f;
+	X -= Width * (Pop - 1.f) * 0.5f;
+	Y -= Height * (Pop - 1.f) * 0.5f;
+	Width *= Pop;
+	Height *= Pop;
+
 	DrawRect(BarBacking, X - 2.f, Y - 2.f, Width + 4.f, Height + 4.f);
-	DrawRect(HealthChip, X, Y, Width * State.Trail, Height);
+	DrawRect(Pop != 1.f ? Gold : HealthChip, X, Y, Width * State.Trail, Height);
 	const float Fill = Width * State.Shown;
 	DrawRect(HealthBottom, X, Y, Fill, Height);
 	DrawRect(HealthTop, X, Y, Fill, FMath::Max(1.f, Height * 0.4f));

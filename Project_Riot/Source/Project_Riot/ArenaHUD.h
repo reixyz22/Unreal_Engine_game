@@ -41,6 +41,7 @@ private:
 		float Trail = -1.f;  // the pale "just lost" chip, which drains slower
 		float LastActual = -1.f;
 		double ChipHeldUntil = 0.0;
+		double HitAt = -1.0;
 	};
 
 	enum class EScreen : uint8
