@@ -39,6 +39,8 @@ private:
 	{
 		float Shown = -1.f;  // eases toward the real health
 		float Trail = -1.f;  // the pale "just lost" chip, which drains slower
+		float LastActual = -1.f;
+		double ChipHeldUntil = 0.0;
 	};
 
 	enum class EScreen : uint8

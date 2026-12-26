@@ -22,6 +22,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void Die() override;
+	virtual bool CanBeKnocked() const override;
 
 private:
 	void CastBeam();

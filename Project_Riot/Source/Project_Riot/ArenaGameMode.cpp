@@ -2,6 +2,7 @@
 
 #include "ArenaArt.h"
 #include "ArenaEnemy.h"
+#include "ArenaFeel.h"
 #include "ArenaHUD.h"
 #include "EndingScene.h"
 #include "HutScene.h"
@@ -325,6 +326,12 @@ void AArenaGameMode::OnEnemyKilled(const AArenaEnemy& Enemy, const UObject* Sour
 	const double Now = GetWorld()->GetTimeSeconds();
 	Popups.RemoveAll([Now](const FScorePopup& Popup) { return Now - Popup.Time > FScorePopup::Lifetime; });
 	Popups.Add({ Enemy.GetActorLocation(), FMath::Min(KillsInCombo - 1, MaxComboTier), Points, Now });
+
+	if (UArenaFeel* Feel = UArenaFeel::Get(this))
+	{
+		// The dying enemy is still counted here.
+		Feel->OnEnemyKilled(Enemy, KillsInCombo, CountEnemies() <= 1);
+	}
 }
 
 void AArenaGameMode::AwardWaveBonus()

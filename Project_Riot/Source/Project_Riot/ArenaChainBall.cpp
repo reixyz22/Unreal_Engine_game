@@ -65,7 +65,8 @@ bool AArenaChainBall::MoveToward(const FVector& Goal, float DeltaTime)
 		return true;
 	}
 
-	AddActorWorldOffset(ToGoal.GetSafeNormal() * Step);
+	Heading = ToGoal.GetSafeNormal();
+	AddActorWorldOffset(Heading * Step);
 	return false;
 }
 
@@ -155,7 +156,7 @@ void AArenaChainBall::HitEnemy(AArenaEnemy* Enemy)
 		return;
 	}
 
-	Enemy->ReceiveDamage(Damage, EDamageType::Physical, this);
+	Enemy->ReceiveDamage(Damage, EDamageType::Physical, this, Heading);
 	HitThisThrow.Add(Enemy);
 	UArenaSession::PlaySfx(this, HitSound);
 }

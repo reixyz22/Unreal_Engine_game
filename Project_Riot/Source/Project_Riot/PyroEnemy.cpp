@@ -34,6 +34,11 @@ void APyroEnemy::Tick(float DeltaTime)
 	ToPlayer.Y = 0.f;
 	const double Distance = ToPlayer.Size();
 	const FVector TowardPlayer = ToPlayer.GetSafeNormal();
+	if (IsKnocked())
+	{
+		FaceToward(TowardPlayer.X);
+		return;
+	}
 
 	FVector Desired = FVector::ZeroVector;
 	if (Distance > PreferredRange)

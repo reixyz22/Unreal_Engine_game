@@ -59,6 +59,7 @@ private:
 	TOptional<FVector> TargetSpot;
 	TFunction<void()> OnArrive;
 
+	FVector Heading = FVector::ZeroVector;
 	EChainState State = EChainState::Outbound;
 	float Speed = 0.f;
 	float Damage = 0.f;

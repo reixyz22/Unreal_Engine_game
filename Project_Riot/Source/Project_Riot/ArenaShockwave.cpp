@@ -57,7 +57,8 @@ void AArenaShockwave::Tick(float DeltaTime)
 		if (Inside(*It) && !HitAlready.Contains(*It))
 		{
 			HitAlready.Add(*It);
-			It->ReceiveDamage(Damage, EDamageType::Magic, this);
+			const FVector Outward = It->GetActorLocation() - Center;
+			It->ReceiveDamage(Damage, EDamageType::Magic, this, FVector(Outward.X, 0.0, Outward.Z).GetSafeNormal());
 		}
 	}
 	for (TActorIterator<AArenaProjectile> It(GetWorld()); It; ++It)
