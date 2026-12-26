@@ -20,7 +20,7 @@ namespace
 	TAutoConsoleVariable<bool> CVarHitStop(TEXT("riot.Feel.HitStop"), true, TEXT("Freeze on the first hit of each attack."));
 	TAutoConsoleVariable<bool> CVarFlash(TEXT("riot.Feel.Flash"), true, TEXT("Hit enemies turn pure white."));
 	TAutoConsoleVariable<bool> CVarKnockback(TEXT("riot.Feel.Knockback"), true, TEXT("Hits push enemies, with dust."));
-	TAutoConsoleVariable<bool> CVarSquash(TEXT("riot.Feel.Squash"), true, TEXT("Hit bodies squash and spring back."));
+	TAutoConsoleVariable<bool> CVarSquash(TEXT("riot.Feel.Squash"), false, TEXT("Hit bodies squash and spring back."));
 	TAutoConsoleVariable<bool> CVarSparks(TEXT("riot.Feel.Sparks"), true, TEXT("Sparks fly out of the far side of a hit."));
 	TAutoConsoleVariable<bool> CVarCamera(TEXT("riot.Feel.Camera"), true, TEXT("The camera nudges toward a hit."));
 	TAutoConsoleVariable<bool> CVarNumbers(TEXT("riot.Feel.Numbers"), true, TEXT("Damage numbers."));
@@ -32,7 +32,7 @@ namespace
 	TAutoConsoleVariable<bool> CVarHurt(TEXT("riot.Feel.Hurt"), true, TEXT("Freeze and red screen edges when the hero is hit."));
 
 	TAutoConsoleVariable<bool> CVarRing(TEXT("riot.Feel.Ring"), true, TEXT("A gold ring bursts from each hit."));
-	TAutoConsoleVariable<bool> CVarHype(TEXT("riot.Feel.HypeMeter"), true, TEXT("Hit combo count with a 12-block meter."));
+	TAutoConsoleVariable<bool> CVarHype(TEXT("riot.Feel.HypeMeter"), false, TEXT("Hit combo count with a 12-block meter."));
 	TAutoConsoleVariable<bool> CVarLowHealth(TEXT("riot.Feel.LowHealth"), true, TEXT("Red edges pulse under 25% health."));
 	TAutoConsoleVariable<bool> CVarBarChip(TEXT("riot.Feel.BarChip"), true, TEXT("Health bars hold the lost slice, then drain it."));
 
